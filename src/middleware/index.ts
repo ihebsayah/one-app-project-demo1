@@ -3,7 +3,6 @@ import { defineMiddleware } from "astro:middleware";
 export const onRequest = defineMiddleware(async (context, next) => {
   const { hostname } = context.url;
   console.log(hostname);
-  addDomain();
   return next();
 });
 
