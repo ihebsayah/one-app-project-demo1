@@ -6,19 +6,22 @@ export const onRequest = defineMiddleware(async (context, next) => {
   await fetch(
     "https://api.vercel.com/v2/domains/example.com/records?slug=SOME_STRING_VALUE&teamId=SOME_STRING_VALUE",
     {
-      body: {
+      body: JSON.stringify({
         name: "subdomain",
         type: "A",
         ttl: 60,
         value: "192.0.2.42",
         comment: "used to verify ownership of domain",
-      },
+      }),
       headers: {
         Authorization: "Bearer <TOKEN>",
+        ContentType: "application/json",
       },
       method: "post",
     },
-  );
+  )
+    .then((response) => response.json())
+    .then((data) => console.log(data));
 
   return next();
 });
