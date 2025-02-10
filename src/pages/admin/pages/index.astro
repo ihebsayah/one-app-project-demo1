@@ -1,0 +1,43 @@
+---
+import { db, Page, eq } from "astro:db";
+
+const auth = Astro.locals.auth();
+
+const pages = await db.select().from(Page).where(eq(Page.userId, auth.userId!));
+---
+
+<button> Create Page</button>
+<section>
+  <h1>Pages</h1>
+  <table>
+    <tr>
+      <th>Id</th>
+      <th>Title</th>
+      <th>UserId</th>
+      <th>Action</th>
+    </tr>
+    {
+      pages.map(({ id, title, userId }) => (
+        <tr>
+          <td>{id}</td>
+          <td>{title}</td>
+          <td>{userId}</td>
+          <td>
+            <a href={`/admin/pages/${id}`}>Edit</a>
+          </td>
+        </tr>
+      ))
+    }
+  </table>
+</section>
+
+<script>
+  import { actions } from "astro:actions";
+
+  const button = document.querySelector("button");
+  button?.addEventListener("click", async () => {
+    // Show alert pop-up with greeting from action
+    await actions.createPage();
+    window.location.reload();
+  });
+</script>

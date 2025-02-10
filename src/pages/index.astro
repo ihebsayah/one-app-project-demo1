@@ -1,16 +1,278 @@
 ---
+import {
+  SignedIn,
+  UserButton,
+  SignedOut,
+  SignUp,
+} from "@clerk/astro/components";
 
+const workExperiences = [
+  {
+    company: "Flayes",
+    role: "Co-Founder and CTO",
+    date: "Nov 2023 - present",
+    logo: "https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw",
+  },
+
+  {
+    company: "Ijeni",
+    role: "Businesses Intelligence Analyst",
+    logo: "https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw",
+  },
+
+  {
+    company: "Ooredoo",
+    role: "Stuned intern",
+    date: "Jun 2022 - Aug 2022",
+    logo: "https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw",
+  },
+];
+
+const certifications = [
+  {
+    title: "Microsoft Certified: Azure Fundamentals",
+    date: 2023,
+    company: "Microsoft",
+    logo: "https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw",
+  },
+  {
+    title: "Microsoft Certified: Azure Data Fundamentals",
+    date: 2023,
+    company: "Microsoft",
+    logo: "https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw",
+  },
+  {
+    title: "Relational Database Administration (DBA) with IBM",
+    date: 2023,
+    company: "Coursera",
+    logo: "https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw",
+  },
+  {
+    title: "Introduction to Agile Development and Scrum with IBM",
+    date: 2023,
+    company: "Coursera",
+    logo: "https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw",
+  },
+  {
+    title: "Introduction to Large Language Models with Google Cloud",
+    date: 2023,
+    company: "Coursera",
+    logo: "https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw",
+  },
+  {
+    title: "Postman Student Expert",
+    date: 2022,
+    company: "Postman",
+    logo: "https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw",
+  },
+];
+
+const skills = [
+  "System Architecture",
+  "Database Administration",
+  "Microsoft Azure",
+  "Power BI",
+  "React",
+  "Next.js",
+  "Go",
+  "Python",
+  "Docker",
+];
+
+const projects = [
+  {
+    title: "Warrini - Create Portfolios with Ease",
+    date: "October 2024",
+    description:
+      "A saas that streamlines the portfolio creation process, allowing users to showcase their work effortlessly and effectively.",
+
+    tags: ["Next.js", "Go"],
+  },
+
+  {
+    title: "Neural Network From Scratch",
+    date: "September 2023",
+    description:
+      "After diving deep into the theory behind neural networks, I wanted to solidify my understanding by taking a hands-on approach. So, I decided to build one from the ground up using golang.",
+
+    tags: ["Next.js", "Go"],
+  },
+
+  {
+    title: "SourceFuck - A Source Code Obfuscation Tool",
+    date: "Feb 2023 - May 2023",
+    description:
+      "A command-line tool that makes your code completely unintelligible while maintaining it's functionality.",
+
+    tags: ["Go", "Source"],
+  },
+  {
+    title: "User Perceptions After GPT-4 Release",
+    date: "April 2023",
+    description:
+      "I conducted a comprehensive Twitter sentiment analysis focusing on user perceptions of ChatGPT following the highly anticipated launch of GPT-4. The dataset consisted of 100,000 tweets that were scraped during the exciting release of GPT-4. As one of today's most popular applications, understanding how people feel about ChatGPT is crucial in gauging it's impact and reception in the AI community.",
+
+    tags: ["Python", "Web Scraping"],
+  },
+
+  {
+    title: "Virtual Treasure Hunt",
+    date: "Mar 2023 - May 2023",
+    description:
+      "I've found immense joy in orchestrating a captivating Virtual Treasure Hunt, a highlight of the 'Coding Universe' event hosted by ISAMM Microsoft Club. The overwhelming positive response from players and organizers alike affirmed the VTH's resounding success. Witnessing participants enthusiastically embrace the challenge has been truly rewarding.",
+
+    tags: ["Next.js", "Python"],
+  },
+
+  {
+    title: "Movie Recommendation System with Vector Similarity",
+    date: "September 2023",
+    description:
+      "A Movie Recommendation System that uses vector similarity to recommend films by matching user preferences with similar movies, ensuring personalized and accurate suggestions.",
+
+    tags: ["Python", "Kaggle"],
+  },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<!--
+<SignedIn>
+  <UserButton />
+</SignedIn>
+
+<SignedOut>
+  <SignUp redirectUrl="/admin/pages" />
+</SignedOut>
+
+
+-->
+<style>
+  html {
+    @apply bg-gray-950;
+    @apply text-white;
+  }
+</style>
+
+<div class="container mx-auto">
+  <div class="w-full flex py-4">
+    <div class="flex-1">
+      <h1 class="text-3xl font-bold">Hi, I'm Khaled</h1>
+      <h3 class="text-xl">I'm just a nerd who codes stuff.</h3>
+    </div>
+
+    <div class="rounded-full overflow-hidden h-32 w-32">
+      <img
+        class="object-cover h-32 w-32"
+        src="https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw"
+      />
+    </div>
+  </div>
+
+  <div class="flex py-4">
+    <div class="flex-1">
+      <h4 class="text-lg font-bold">About</h4>
+      <p class="text-gray-400">
+        I'm an undergraduate student currently pursuing my engineering degree in
+        Computer Science. I'm also the Co-Founder and CTO of
+        <span class="underline text-white"> Flayes</span>, where we're building
+        a saas that helps businesses with customer fidelity. In addition to my
+        role at Flayes, I've worked on a number of
+        <span class="underline text-white"> projects</span> that have allowed me
+        to apply my technical skills and grow as a developer.
+      </p>
+    </div>
+  </div>
+
+  <div class="flex py-4">
+    <div class="flex-1">
+      <h4 class="text-lg font-bold">Work Experience</h4>
+      <div>
+        {
+          workExperiences.map((e) => (
+            <div class="flex">
+              <div class="rounded-full overflow-hidden h-16 w-16">
+                <img class="object-cover h-16 w-16" src={e.logo} />
+              </div>
+              <div class="flex-1">
+                <p class="font-bold">{e.company}</p>
+                <p class="text-gray-400">{e.role}</p>
+              </div>
+              <div>{e.date}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="py-4">
+    <h4 class="text-lg font-bold">Certifications</h4>
+    <div>
+      {
+        certifications.map((e) => (
+          <div class="flex">
+            <div class="rounded-full overflow-hidden h-16 w-16">
+              <img class="object-cover h-16 w-16" src={e.logo} />
+            </div>
+            <div class="flex-1">
+              <p class="font-bold">{e.title}</p>
+              <p class="text-gray-400">{e.company}</p>
+            </div>
+            <div>{e.date}</div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="py-4">
+    <h4 class="text-lg font-bold">Skills</h4>
+    <div class="flex flex-wrap">
+      {
+        skills.map((e) => (
+          <div class="rounded bg-gray-50 text-gray-900 m-1 px-4 py-1 text-sm font-semibold">
+            {e}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="py-4">
+    <h4 class="text-lg font-bold">My Projects</h4>
+    <div class="grid grid-cols-2">
+      {
+        projects.map((e) => (
+          <div class="rounded border border-gray-500 m-1">
+            <div class="p-1">
+              <h4 class="font-bold">{e.title}</h4>
+              <p class="text-sm text-gray-400">{e.date}</p>
+              <p>{e.description}</p>
+            </div>
+            <div class="flex gap-1 m-1">
+              {e.tags.map((tag) => (
+                <div class="rounded bg-gray-50 text-gray-900 px-4 py-1 text-sm font-semibold">
+                  {tag}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="py-32">
+    <h4 class="text-lg font-bold">Send me a message</h4>
+    <div>
+      <input
+        class="w-full bg-gray-950 border rounded border-gray-500 my-1 px-2 py-1"
+        placeholder="Email"
+      />
+      <textarea
+        class="w-full bg-gray-950 border rounded border-gray-500 my-1 px-2 py-1"
+        placeholder="Message"></textarea>
+      <button class="bg-gray-50 text-gray-950 px-4 py-1 rounded">Submit</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+---
+import { eq } from "astro:db";
+import { db, Page } from "astro:db";
+import PageEditor from "../../../components/PageEditor.vue";
+import type { PageContent } from "../../../types";
+
+export const getStaticPaths = () => {
+  return {
+    paths: [{ params: { id: "1" } }],
+    fallback: false,
+  };
+};
+
+const { id } = Astro.params;
+const [page] = await db.select().from(Page).where(eq(Page.id, id));
+const content = page?.content as PageContent;
+---
+
+<style>
+  html {
+    @apply bg-gray-950;
+    @apply text-white;
+  }
+</style>
+<h1 class="text-4xl font-bold text-center my-8">Edit Page</h1>
+<PageEditor content={content} allowEditing client:only />

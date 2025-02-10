@@ -1,0 +1,16 @@
+---
+import {
+  SignedIn,
+  UserButton,
+  SignedOut,
+  SignUp,
+} from "@clerk/astro/components";
+---
+
+<SignedIn>
+  <UserButton />
+</SignedIn>
+
+<SignedOut>
+  <SignUp redirectUrl="/admin/pages" />
+</SignedOut>
