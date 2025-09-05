@@ -1,0 +1,185 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { store } from '../lib/store';
+
+// Check authentication
+const session = Astro.cookies.get('session');
+if (session?.value !== 'demo-user') {
+  return Astro.redirect('/login');
+}
+
+// Get user info
+const user = {
+  id: "demo-user-123",
+  email: "demo@example.com",
+  name: "Demo User"
+};
+
+// Get user's CVs
+const cvs = store.getCVs(user.id);
+---
+
+<Layout title="Dashboard - CV Builder">
+  <main class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-8">
+      <div>
+        <h1 class="text-3xl font-bold mb-2">Welcome, {user.name}!</h1>
+        <p class="text-gray-600">Manage your CVs and create new ones.</p>
+      </div>
+      <form method="POST" action="/logout">
+        <button
+          type="submit"
+          class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+        >
+          Logout
+        </button>
+      </form>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Create New CV Card */}
+      <div id="createCvBtn" class="bg-white p-6 rounded-lg shadow-md border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 group">
+        <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-4 group-hover:bg-blue-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+        </div>
+        <h2 class="text-xl font-semibold text-gray-800 mb-2">Create New CV</h2>
+        <p class="text-gray-500 text-center">Start building a new professional CV</p>
+      </div>
+
+      {/* Existing CVs */}
+      {cvs.map((cv) => (
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-xl font-semibold text-gray-800">{cv.name}</h2>
+              <p class="text-gray-500">{cv.sections.length} sections</p>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <a
+              href={`/cv/edit/${cv.cv_id}?name=${encodeURIComponent(cv.name)}`}
+              class="block w-full bg-blue-500 text-white text-center py-2 rounded-md hover:bg-blue-600 transition-colors"
+            >
+              Edit CV
+            </a>
+            <button
+              class="block w-full bg-gray-100 text-gray-800 text-center py-2 rounded-md hover:bg-gray-200 transition-colors"
+            >
+              Deploy
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {cvs.length === 0 && (
+      <div class="text-center py-12 text-gray-500">
+        <p>You haven't created any CVs yet. Click the "Create New CV" button to get started!</p>
+      </div>
+    )}
+
+    {/* Create CV Modal */}
+    <div id="createCvModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+      <div class="bg-white p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+        <h2 class="text-2xl font-bold mb-4">Create New CV</h2>
+        <form id="createCvForm" class="space-y-4">
+          <div>
+            <label for="cvName" class="block text-sm font-medium text-gray-700">CV Name</label>
+            <input
+              type="text"
+              id="cvName"
+              name="cvName"
+              required
+              placeholder="e.g., Software Engineer CV"
+              class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <div class="flex justify-end space-x-3">
+            <button
+              type="button"
+              id="cancelCreateCv"
+              class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+            >
+              Create CV
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  // Get modal elements
+  const modal = document.getElementById('createCvModal');
+  const createBtn = document.getElementById('createCvBtn');
+  const cancelBtn = document.getElementById('cancelCreateCv');
+  const form = document.getElementById('createCvForm');
+
+  // Show modal when create button is clicked
+  createBtn?.addEventListener('click', () => {
+    modal?.classList.remove('hidden');
+  });
+
+  // Hide modal when cancel is clicked
+  cancelBtn?.addEventListener('click', () => {
+    modal?.classList.add('hidden');
+  });
+
+  // Handle form submission
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // Get the CV name
+    const nameInput = document.getElementById('cvName') as HTMLInputElement;
+    const cvName = nameInput.value.trim();
+    
+    if (cvName) {
+      try {
+        // Create a new CV in the store
+        const response = await fetch('/api/cv/create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ name: cvName }),
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to create CV');
+        }
+
+        const newCv = await response.json();
+        if (newCv && newCv.cv_id) {
+          // Redirect to the edit page
+          window.location.href = `/cv/edit/${newCv.cv_id}?name=${encodeURIComponent(cvName)}`;
+        } else {
+          throw new Error('Invalid CV data received');
+        }
+      } catch (error) {
+        console.error('Error creating CV:', error);
+        alert('Failed to create CV. Please try again.');
+      }
+    }
+  });
+
+  // Close modal when clicking outside
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.add('hidden');
+    }
+  });
+</script> 

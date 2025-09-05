@@ -20,7 +20,8 @@ const content = page?.content as PageContent;
   html {
     @apply bg-gray-950;
     @apply text-white;
+    background-color: #f4f2ee;
   }
 </style>
 <h1 class="text-4xl font-bold text-center my-8">Edit Page</h1>
-<PageEditor content={content} allowEditing client:only />
+<PageEditor content={content} allowEditing client:load />

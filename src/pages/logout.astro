@@ -1,0 +1,11 @@
+---
+if (Astro.request.method === 'POST') {
+  // Clear the session cookie
+  Astro.cookies.delete('session', {
+    path: '/'
+  });
+}
+
+// Always redirect to login page
+return Astro.redirect('/login');
+--- 

@@ -1,0 +1,488 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { store } from '../../../lib/store';
+
+// Check authentication
+const session = Astro.cookies.get('session');
+if (session?.value !== 'demo-user') {
+  return Astro.redirect('/login');
+}
+
+// Get CV ID from URL
+const { id } = Astro.params;
+const cvName = Astro.url.searchParams.get('name') || 'Untitled CV';
+
+// Get user info
+const user = {
+  id: "demo-user-123",
+  email: "demo@example.com",
+  name: "Demo User"
+};
+
+// Get or create CV with the specified ID
+let cv = store.getCV(id);
+if (!cv) {
+  cv = store.createCV(user.id, cvName, id);
+  if (!cv) {
+    return Astro.redirect('/dashboard?error=failed-to-create-cv');
+  }
+}
+
+// Section types and their fields
+const sectionTypes = {
+  text: {
+    label: 'Text Section',
+    fields: ['title', 'caption']
+  },
+  experience: {
+    label: 'Experience',
+    fields: ['title', 'company', 'startDate', 'endDate', 'location', 'description']
+  },
+  certification: {
+    label: 'Certification',
+    fields: ['title', 'caption']
+  },
+  skill: {
+    label: 'Skills',
+    fields: ['title', 'skills']
+  },
+  project: {
+    label: 'Project',
+    fields: ['title', 'description', 'tags']
+  }
+};
+---
+
+<Layout title={`Edit ${cv.name} - CV Builder`}>
+  <main class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-8">
+      <div>
+        <h1 class="text-3xl font-bold mb-2">{cv.name}</h1>
+        <p class="text-gray-600">Edit your CV sections and content</p>
+      </div>
+      <div class="flex space-x-4">
+        <a
+          href="/dashboard"
+          class="bg-gray-100 text-gray-800 px-4 py-2 rounded hover:bg-gray-200"
+        >
+          Back to Dashboard
+        </a>
+        <button
+          id="saveBtn"
+          class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+        >
+          Save Changes
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="space-y-6">
+        {/* Add Section Button for main sections */}
+        <button
+          id="addMainSectionBtn"
+          class="w-full border-2 border-dashed border-gray-300 p-4 rounded-lg text-gray-500 hover:border-blue-500 hover:text-blue-500 flex items-center justify-center space-x-2"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add New Section Type</span>
+        </button>
+
+        {/* Section List */}
+        <div id="sectionList" class="space-y-8">
+          {/* Main Sections */}
+          {cv.sections
+            .filter(section => section.isMainSection)
+            .sort((a, b) => a.title.localeCompare(b.title))
+            .map((mainSection) => (
+              <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                {/* Main Section Header */}
+                <div class="bg-gray-50 p-4 flex justify-between items-center border-b">
+                  <h3 class="text-xl font-semibold text-gray-800">{mainSection.title}</h3>
+                  <div class="flex items-center space-x-2">
+                    <button 
+                      class="text-blue-500 hover:text-blue-700"
+                      data-section-id={mainSection.id}
+                      data-action="add-subsection"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                      </svg>
+                    </button>
+                    <button 
+                      class="text-red-500 hover:text-red-700"
+                      data-section-id={mainSection.id}
+                      data-action="delete"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Subsections */}
+                <div class="divide-y">
+                  {cv.sections
+                    .filter(section => section.parentId === mainSection.id)
+                    .map((subsection) => (
+                      <div class="p-4 hover:bg-gray-50">
+                        <div class="flex justify-between items-start">
+                          <div class="flex-1">
+                            <h4 class="font-medium text-gray-800">{subsection.title}</h4>
+                            
+                            {subsection.type === 'text' && (
+                              <p class="text-gray-600 mt-2 whitespace-pre-wrap">{subsection.caption}</p>
+                            )}
+
+                            {subsection.type === 'experience' && (
+                              <div class="space-y-2 mt-2">
+                                <div class="flex justify-between text-sm text-gray-600">
+                                  <span>{subsection.company}</span>
+                                  <span>{subsection.location}</span>
+                                </div>
+                                <div class="text-sm text-gray-500">
+                                  {subsection.startDate} - {subsection.endDate}
+                                </div>
+                                <p class="text-gray-600 whitespace-pre-wrap">{subsection.description}</p>
+                              </div>
+                            )}
+
+                            {subsection.type === 'certification' && (
+                              <p class="text-gray-600 mt-2">{subsection.caption}</p>
+                            )}
+
+                            {subsection.type === 'skill' && (
+                              <div class="flex flex-wrap gap-2 mt-2">
+                                {subsection.skills?.map((skill) => (
+                                  <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                                    {skill}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            {subsection.type === 'project' && (
+                              <div class="space-y-3 mt-2">
+                                <p class="text-gray-600 whitespace-pre-wrap">{subsection.description}</p>
+                                <div class="flex flex-wrap gap-2">
+                                  {subsection.tags?.map((tag) => (
+                                    <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-sm">
+                                      {tag}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          <div class="flex space-x-2 ml-4">
+                            <button 
+                              class="text-gray-500 hover:text-gray-700"
+                              data-section-id={subsection.id}
+                              data-action="edit"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                              </svg>
+                            </button>
+                            <button 
+                              class="text-red-500 hover:text-red-700"
+                              data-section-id={subsection.id}
+                              data-action="delete"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            ))}
+        </div>
+      </div>
+    </div>
+
+    {/* Add Section Modal */}
+    <div id="addSectionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+      <div class="bg-white p-6 rounded-lg shadow-lg max-w-2xl w-full mx-4">
+        <h2 class="text-2xl font-bold mb-4">Add New Section</h2>
+        
+        {/* Section Type Selection */}
+        <div id="sectionTypeSelection" class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Section Type</label>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {Object.entries(sectionTypes).map(([type, { label }]) => (
+              <button
+                type="button"
+                data-section-type={type}
+                class="section-type-btn p-4 border-2 rounded-lg text-center hover:border-blue-500 hover:bg-blue-50"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Dynamic Form */}
+        <form id="sectionForm" class="hidden space-y-4">
+          <input type="hidden" id="sectionType" name="type" />
+          <input type="hidden" id="parentSectionId" name="parentId" />
+          
+          {/* Form fields will be dynamically inserted here */}
+          <div id="dynamicFields"></div>
+
+          <div class="flex justify-end space-x-3 mt-6">
+            <button
+              type="button"
+              id="cancelSection"
+              class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+            >
+              Add Section
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script define:vars={{ sectionTypes, cvId: id }}>
+  // Get modal elements
+  const modal = document.getElementById('addSectionModal');
+  const addMainSectionBtn = document.getElementById('addMainSectionBtn');
+  const cancelBtn = document.getElementById('cancelSection');
+  const sectionForm = document.getElementById('sectionForm');
+  const sectionTypeInput = document.getElementById('sectionType');
+  const dynamicFields = document.getElementById('dynamicFields');
+  const sectionTypeSelection = document.getElementById('sectionTypeSelection');
+
+  // Show modal when add section button is clicked
+  addMainSectionBtn?.addEventListener('click', () => {
+    modal?.classList.remove('hidden');
+    sectionTypeSelection?.classList.remove('hidden');
+    sectionForm?.classList.add('hidden');
+    
+    // Clear any existing parent section ID
+    const parentIdInput = document.getElementById('parentSectionId');
+    if (parentIdInput) parentIdInput.value = '';
+  });
+
+  // Hide modal when cancel is clicked
+  cancelBtn?.addEventListener('click', () => {
+    modal?.classList.add('hidden');
+    resetForm();
+  });
+
+  // Handle section type selection
+  document.querySelectorAll('.section-type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.getAttribute('data-section-type');
+      if (!type || !sectionTypes[type]) return;
+
+      // Hide type selection and show form
+      sectionTypeSelection?.classList.add('hidden');
+      sectionForm?.classList.remove('hidden');
+      
+      // Set the section type
+      if (sectionTypeInput) sectionTypeInput.value = type;
+      
+      // Generate form fields
+      generateFormFields(type);
+    });
+  });
+
+  // Handle section actions (edit, delete, add subsection)
+  document.querySelectorAll('[data-action]').forEach(button => {
+    button.addEventListener('click', async (e) => {
+      const action = button.getAttribute('data-action');
+      const sectionId = button.getAttribute('data-section-id');
+      
+      if (!sectionId && action !== 'add-main') return;
+
+      if (action === 'edit') {
+        // Show the edit modal with current section data
+        const section = cv.sections.find(s => s.id === sectionId);
+        if (!section) return;
+
+        sectionTypeInput.value = section.type;
+        sectionForm.classList.remove('hidden');
+        sectionTypeSelection.classList.add('hidden');
+        modal.classList.remove('hidden');
+        
+        // Generate form fields with current values
+        generateFormFields(section.type, section);
+      } 
+      else if (action === 'delete') {
+        if (!confirm('Are you sure you want to delete this section?')) return;
+        
+        try {
+          const response = await fetch(`/api/cv/${cvId}/sections/${sectionId}`, {
+            method: 'DELETE'
+          });
+
+          if (!response.ok) throw new Error('Failed to delete section');
+          
+          // Reload the page to show updated sections
+          window.location.reload();
+        } catch (error) {
+          console.error('Error deleting section:', error);
+          alert('Failed to delete section. Please try again.');
+        }
+      }
+      else if (action === 'add-subsection') {
+        e.stopPropagation();
+        const parentId = button.getAttribute('data-section-id');
+        if (!parentId) return;
+
+        // Show the modal
+        modal?.classList.remove('hidden');
+        sectionTypeSelection?.classList.remove('hidden');
+        sectionForm?.classList.add('hidden');
+        
+        // Set the parent section ID
+        const parentIdInput = document.getElementById('parentSectionId');
+        if (parentIdInput) parentIdInput.value = parentId;
+      }
+    });
+  });
+
+  // Generate form fields based on section type
+  function generateFormFields(type, existingSection = null) {
+    if (!dynamicFields || !sectionTypes[type]) return;
+    
+    dynamicFields.innerHTML = sectionTypes[type].fields.map(field => {
+      const value = existingSection ? existingSection[field] : '';
+      
+      if (field === 'skills' || field === 'tags') {
+        const arrayValue = Array.isArray(value) ? value.join(', ') : '';
+        return `
+          <div class="space-y-1">
+            <label for="${field}" class="block text-sm font-medium text-gray-700">${field.charAt(0).toUpperCase() + field.slice(1)} (comma-separated)</label>
+            <input
+              type="text"
+              id="${field}"
+              name="${field}"
+              value="${arrayValue}"
+              class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Enter ${field} separated by commas"
+            />
+          </div>
+        `;
+      } else if (field.includes('Date')) {
+        return `
+          <div class="space-y-1">
+            <label for="${field}" class="block text-sm font-medium text-gray-700">${field.charAt(0).toUpperCase() + field.slice(1)}</label>
+            <input
+              type="date"
+              id="${field}"
+              name="${field}"
+              value="${value}"
+              class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+        `;
+      } else if (field === 'description') {
+        return `
+          <div class="space-y-1">
+            <label for="${field}" class="block text-sm font-medium text-gray-700">${field.charAt(0).toUpperCase() + field.slice(1)}</label>
+            <textarea
+              id="${field}"
+              name="${field}"
+              rows="4"
+              class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            >${value}</textarea>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="space-y-1">
+            <label for="${field}" class="block text-sm font-medium text-gray-700">${field.charAt(0).toUpperCase() + field.slice(1)}</label>
+            <input
+              type="text"
+              id="${field}"
+              name="${field}"
+              value="${value}"
+              class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+        `;
+      }
+    }).join('');
+  }
+
+  // Handle form submission
+  sectionForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const type = formData.get('type');
+    const parentId = formData.get('parentId');
+    
+    if (!type || !sectionTypes[type]) return;
+    
+    // Create section data based on type
+    const sectionData = {
+      type,
+      id: crypto.randomUUID(),
+      parentId: parentId || null
+    };
+    
+    // Add fields based on section type
+    sectionTypes[type].fields.forEach(field => {
+      let value = formData.get(field);
+      if (field === 'skills' || field === 'tags') {
+        value = value ? value.split(',').map(item => item.trim()).filter(Boolean) : [];
+      }
+      sectionData[field] = value;
+    });
+
+    try {
+      // Add section to CV
+      const response = await fetch(`/api/cv/${cvId}/sections`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(sectionData)
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to add section');
+      }
+
+      // Reload the page to show the new section
+      window.location.reload();
+    } catch (error) {
+      console.error('Error adding section:', error);
+      alert('Failed to add section. Please try again.');
+    }
+  });
+
+  // Reset form
+  function resetForm() {
+    sectionForm?.reset();
+    if (dynamicFields) dynamicFields.innerHTML = '';
+    sectionTypeSelection?.classList.remove('hidden');
+    sectionForm?.classList.add('hidden');
+  }
+
+  // Close modal when clicking outside
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.add('hidden');
+      resetForm();
+    }
+  });
+</script>
+ 

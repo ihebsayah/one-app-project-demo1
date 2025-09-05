@@ -5,6 +5,8 @@ import {
   SignedOut,
   SignUp,
 } from "@clerk/astro/components";
+import { store } from '../lib/store';
+import Layout from '../layouts/Layout.astro';
 
 const workExperiences = [
   {
@@ -133,146 +135,106 @@ const projects = [
     tags: ["Python", "Kaggle"],
   },
 ];
+
+// Check if user is logged in
+const user = store.getCurrentUser();
+
+// Redirect based on authentication status
+if (user) {
+  return Astro.redirect('/dashboard');
+} else {
+  return Astro.redirect('/login');
+}
 ---
 
-<!--
-<SignedIn>
-  <UserButton />
-</SignedIn>
-
-<SignedOut>
-  <SignUp redirectUrl="/admin/pages" />
-</SignedOut>
-
-
--->
-<style>
-  html {
-    @apply bg-gray-950;
-    @apply text-white;
-  }
-</style>
-
-<div class="container mx-auto">
-  <div class="w-full flex py-4">
-    <div class="flex-1">
-      <h1 class="text-3xl font-bold">Hi, I'm Khaled</h1>
-      <h3 class="text-xl">I'm just a nerd who codes stuff.</h3>
+<Layout title="Dashboard - CV Builder">
+  <main class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold mb-2">Welcome, {user.name}!</h1>
+      <p class="text-gray-600">Manage your CVs and create new ones.</p>
     </div>
 
-    <div class="rounded-full overflow-hidden h-32 w-32">
-      <img
-        class="object-cover h-32 w-32"
-        src="https://imgs.search.brave.com/I6M4SwH_eJysL_klvl-dLM10bIgfJPUp8--dSPErkGw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c3RhdGljYWxseS5p/by9naC9BbmltZS1T/YW1hL0lNRy9pbWcv/Y29udGVudS9rZWtr/YWktc2Vuc2VuLmpw/Zw"
-      />
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Create New CV Card */}
+      <div class="bg-white p-6 rounded-lg shadow-md border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 group" id="createCvBtn">
+        <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-4 group-hover:bg-blue-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
     </div>
+        <h2 class="text-xl font-semibold text-gray-800 mb-2">Create New CV</h2>
+        <p class="text-gray-500 text-center">Start building a new professional CV</p>
   </div>
 
-  <div class="flex py-4">
-    <div class="flex-1">
-      <h4 class="text-lg font-bold">About</h4>
-      <p class="text-gray-400">
-        I'm an undergraduate student currently pursuing my engineering degree in
-        Computer Science. I'm also the Co-Founder and CTO of
-        <span class="underline text-white"> Flayes</span>, where we're building
-        a saas that helps businesses with customer fidelity. In addition to my
-        role at Flayes, I've worked on a number of
-        <span class="underline text-white"> projects</span> that have allowed me
-        to apply my technical skills and grow as a developer.
-      </p>
-    </div>
-  </div>
-
-  <div class="flex py-4">
-    <div class="flex-1">
-      <h4 class="text-lg font-bold">Work Experience</h4>
-      <div>
-        {
-          workExperiences.map((e) => (
-            <div class="flex">
-              <div class="rounded-full overflow-hidden h-16 w-16">
-                <img class="object-cover h-16 w-16" src={e.logo} />
-              </div>
-              <div class="flex-1">
-                <p class="font-bold">{e.company}</p>
-                <p class="text-gray-400">{e.role}</p>
-              </div>
-              <div>{e.date}</div>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </div>
-
-  <div class="py-4">
-    <h4 class="text-lg font-bold">Certifications</h4>
+      {/* Existing CVs */}
+      {cvs.map((cv) => (
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <div class="flex items-center justify-between mb-4">
     <div>
-      {
-        certifications.map((e) => (
-          <div class="flex">
-            <div class="rounded-full overflow-hidden h-16 w-16">
-              <img class="object-cover h-16 w-16" src={e.logo} />
+              <h2 class="text-xl font-semibold text-gray-800">CV #{cv.cv_id.slice(0, 8)}</h2>
+              <p class="text-gray-500">{cv.sections.length} sections</p>
             </div>
-            <div class="flex-1">
-              <p class="font-bold">{e.title}</p>
-              <p class="text-gray-400">{e.company}</p>
+            <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
             </div>
-            <div>{e.date}</div>
           </div>
-        ))
-      }
-    </div>
-  </div>
-
-  <div class="py-4">
-    <h4 class="text-lg font-bold">Skills</h4>
-    <div class="flex flex-wrap">
-      {
-        skills.map((e) => (
-          <div class="rounded bg-gray-50 text-gray-900 m-1 px-4 py-1 text-sm font-semibold">
-            {e}
+          <div class="space-y-3">
+            <a
+              href={`/cv/edit/${cv.cv_id}`}
+              class="block w-full bg-blue-500 text-white text-center py-2 rounded-md hover:bg-blue-600 transition-colors"
+            >
+              Edit CV
+            </a>
+            <button
+              data-cv-id={cv.cv_id}
+              class="deploy-btn block w-full bg-gray-100 text-gray-800 text-center py-2 rounded-md hover:bg-gray-200 transition-colors"
+            >
+              Deploy
+            </button>
           </div>
-        ))
-      }
-    </div>
-  </div>
-
-  <div class="py-4">
-    <h4 class="text-lg font-bold">My Projects</h4>
-    <div class="grid grid-cols-2">
-      {
-        projects.map((e) => (
-          <div class="rounded border border-gray-500 m-1">
-            <div class="p-1">
-              <h4 class="font-bold">{e.title}</h4>
-              <p class="text-sm text-gray-400">{e.date}</p>
-              <p>{e.description}</p>
-            </div>
-            <div class="flex gap-1 m-1">
-              {e.tags.map((tag) => (
-                <div class="rounded bg-gray-50 text-gray-900 px-4 py-1 text-sm font-semibold">
-                  {tag}
                 </div>
               ))}
             </div>
-          </div>
-        ))
-      }
-    </div>
-  </div>
 
-  <div class="py-32">
-    <h4 class="text-lg font-bold">Send me a message</h4>
-    <div>
-      <input
-        class="w-full bg-gray-950 border rounded border-gray-500 my-1 px-2 py-1"
-        placeholder="Email"
-      />
-      <textarea
-        class="w-full bg-gray-950 border rounded border-gray-500 my-1 px-2 py-1"
-        placeholder="Message"></textarea>
-      <button class="bg-gray-50 text-gray-950 px-4 py-1 rounded">Submit</button>
-    </div>
-  </div>
-</div>
+    {cvs.length === 0 && (
+      <div class="text-center py-12 text-gray-500">
+        <p>You haven't created any CVs yet. Click the "Create New CV" button to get started!</p>
+          </div>
+    )}
+  </main>
+
+  <script>
+    import { store } from '../lib/store';
+
+    const createCvBtn = document.getElementById('createCvBtn');
+    const deployBtns = document.querySelectorAll('.deploy-btn');
+
+    createCvBtn?.addEventListener('click', async () => {
+      const user = store.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login';
+        return;
+      }
+
+      const cv = store.createCV(user.id);
+      if (cv) {
+        window.location.href = `/cv/edit/${cv.cv_id}`;
+      }
+    });
+
+    deployBtns.forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const cvId = btn.getAttribute('data-cv-id');
+        if (!cvId) return;
+
+        // Mock deployment for demo
+        const deploymentUrl = `https://cv-${cvId.slice(0, 8)}.vercel.app`;
+        navigator.clipboard.writeText(deploymentUrl);
+        alert('Demo: Deployment URL copied to clipboard!');
+      });
+    });
+  </script>
+</Layout>
+

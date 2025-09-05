@@ -1,0 +1,23 @@
+---
+import ModalWrapper from "../components/ModalWrapper.vue";
+import Modal from "../components/Modal.vue";
+import DynamicForm from "../components/DynamicForm.vue";
+---
+
+<html lang="en">
+  <head>
+    <title>Vue Modal in Astro</title>
+  </head>
+  <body>
+    <h1 class="text-xl font-bold mb-4">Conditional Fields Example</h1>
+    <DynamicForm client:load />
+  </body>
+</html>
+
+<style>
+  h1 {
+    font: bold;
+    font-size: 40px;
+    color: blue;
+  }
+</style>
